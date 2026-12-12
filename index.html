@@ -38,6 +38,13 @@ input:focus, textarea:focus{ outline:2px solid var(--acc); outline-offset:0; bac
 .pil{ display:inline-block; border-radius:20px; padding:3px 10px; font-size:12px; font-weight:700; white-space:nowrap; }
 .pil.bezig{ background:#FDEFE3; color:#B4570F; } .pil.weg{ background:#E6F4EA; color:#1E6B32; }
 .pil.Hoog{ background:#FBE9E9; color:#A32020; } .pil.Midden{ background:#FDEFE3; color:#B4570F; } .pil.Laag{ background:#E7F0F9; color:#2B5F94; }
+.e-meter{ background:var(--kaart); border-radius:14px; padding:12px 14px; box-shadow:0 1px 3px rgba(16,24,40,.07); margin-bottom:10px; }
+.e-meter .t{ font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.e-meter input{ font-size:22px; font-weight:700; letter-spacing:1px; margin-top:6px; }
+.e-meter.w input{ border-color:#E65100; background:#FFF8F0; }
+.e-vor{ font-size:12.5px; color:var(--zacht); margin-top:4px; } .e-vor.w{ color:#E65100; font-weight:600; } .e-vor.ok{ color:var(--groen); }
+.e-kop{ font-size:13px; color:var(--zacht); font-weight:700; margin:14px 4px 6px; text-transform:uppercase; letter-spacing:.4px; }
+.pil.klaar{ background:#E7F0F9; color:#2B5F94; } .pil.laat{ background:#FBE9E9; color:#A32020; }
 .pil.opm{ background:#EEF1F4; color:var(--zacht); }
 .punt{ display:flex; gap:12px; }
 .punt .dm{ width:76px; height:76px; border-radius:10px; object-fit:cover; flex:none; background:#DDE3EA; }
@@ -192,7 +199,7 @@ const urls = new Map(); function fotoUrl(b){ if(!urls.has(b)) urls.set(b, URL.cr
 function kop(titel, sub, terug){ $("#titel").innerHTML = `${esc(titel)}<small>${esc(sub||"")}</small>`; $("#terug").hidden = !terug; }
 function onder(html){ $("#onderBinnen").innerHTML = html; $("#onder").hidden = !html; }
 function toon(){ window.scrollTo(0,0); if(staat.scherm==="start" && tegels().length===1) staat = {scherm:tegels()[0]};
-  ({start:schermStart, welkom:schermWelkom, lijst:schermLijst, rg:schermRondgang, punt:schermPunt, instel:schermInstel, cLijst:schermCLijst, cMeting:schermCMeting, cGebrek:schermCGebrek, mLijst:schermMLijst, mMelding:schermMMelding, kLijst:schermKLijst})[staat.scherm](); }
+  ({start:schermStart, welkom:schermWelkom, lijst:schermLijst, rg:schermRondgang, punt:schermPunt, instel:schermInstel, cLijst:schermCLijst, cMeting:schermCMeting, cGebrek:schermCGebrek, mLijst:schermMLijst, mMelding:schermMMelding, kLijst:schermKLijst, eLijst:schermELijst, eGebouw:schermEGebouw})[staat.scherm](); }
 const huidig = () => lijst.find(r=>r.id===staat.rid);
 
 function schermLijst(){
@@ -358,7 +365,7 @@ function bevestig(vraag, knop, ok){ const d = document.createElement("div"); d.c
 /* ======================= Startscherm: kiezen wat je opmaakt ======================= */
 const heeftR = () => gebouwen().length>0;
 const heeftC = () => !!(cData()?.g?.length);
-const tegels = () => apData() ? (apData().o||[]).map(x=>AP_SCHERM[x]).filter(Boolean) : [heeftK() && "kLijst", heeftR() && "lijst", heeftC() && "cLijst", heeftM() && "mLijst"].filter(Boolean);
+const tegels = () => apData() ? (apData().o||[]).map(x=>AP_SCHERM[x]).filter(Boolean) : [heeftK() && "kLijst", heeftR() && "lijst", heeftC() && "cLijst", heeftE() && "eLijst", heeftM() && "mLijst"].filter(Boolean);
 const beide = () => tegels().length > 1;
 function schermStart(){
   if(apData()) return schermStartAp();
@@ -366,7 +373,7 @@ function schermStart(){
   const rBezig = lijst.filter(r=>!r.verzonden).length, cBezig = metingen.filter(m=>!m.verzonden).length, mBezig = meldingen.filter(m=>!m.verzonden).length;
   const tegel = (naar, ic, titel, sub, n) => `<button class="tegel" data-naar="${naar}"><span class="tegel-ic">${ic}</span><span class="tegel-tx"><b>${titel}</b><span>${sub}</span></span>${n?`<span class="pil bezig">${n} bezig</span>`:""}</button>`;
   $("#scherm").innerHTML = heeftR() || heeftC() || heeftK()
-    ? `<p class="uitleg" style="margin:2px 2px 0">Wat ga je opmaken?</p>${heeftK() ? tegel("kLijst", "&#128203;", "Mijn acties", "Gevraagd door de preventiedienst", 0) : ""}${heeftR() ? tegel("lijst", "&#128694;", "Rondgang", "Preventie: vaststellingen en checklist", rBezig) : ""}${heeftC() ? tegel("cLijst", "&#127970;", "Conditiestaat", "Bouwdelen en gebreken (NEN 2767)", cBezig) : ""}${heeftM() ? tegel("mLijst", "&#9888;&#65039;", "Melding", "Onveilige situatie melden aan preventie", mBezig) : ""}`
+    ? `<p class="uitleg" style="margin:2px 2px 0">Wat ga je opmaken?</p>${heeftK() ? tegel("kLijst", "&#128203;", "Mijn acties", "Gevraagd door de preventiedienst", 0) : ""}${heeftR() ? tegel("lijst", "&#128694;", "Rondgang", "Preventie: vaststellingen en checklist", rBezig) : ""}${heeftC() ? tegel("cLijst", "&#127970;", "Conditiestaat", "Bouwdelen en gebreken (NEN 2767)", cBezig) : ""}${heeftE() ? tegel("eLijst", "&#9889;", "Meterstanden", "Elektriciteit, gas, water", eBezig()) : ""}${heeftM() ? tegel("mLijst", "&#9888;&#65039;", "Melding", "Onveilige situatie melden aan preventie", mBezig) : ""}`
     : `<div class="kaart leeg"><p><b>Welkom</b></p><p class="uitleg" style="margin-top:6px">Open de link die je kreeg (uit het preventieprogramma, uit projectopvolging of een meldlink), of plak ze hieronder.</p></div>${inlaadKaart()}`;
   document.querySelectorAll(".tegel").forEach(b=>b.onclick = ()=>{ staat = {scherm:b.dataset.naar}; toon(); });
   inlaadKoppel(); onder("");
@@ -391,13 +398,13 @@ function laadConditieUit(tekst, stil){
     return (async()=>{ try{ const s = atob(k[1].replace(/-/g,"+").replace(/_/g,"/")), u8 = new Uint8Array([...s].map(c=>c.charCodeAt(0)));
         const txt = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(), j = JSON.parse(txt);
         if(!Array.isArray(j.g) || !Array.isArray(j.d)) throw new Error("onvolledig");
-        const nieuw = JSON.stringify(j)!==JSON.stringify(ls("cm-data")||null); ls("cm-data", j); apErbij("c");
+        const nieuw = JSON.stringify(j)!==JSON.stringify(ls("cm-data")||null); ls("cm-data", j); apErbij("c"); if(j.mg?.length) apErbij("e");
         if(nieuw || !stil) melding(`${j.g.length} gebouwen en ${j.d.length} bouwdelen ingeladen.`); toon(); return true;
       }catch(e){ melding("De gegevens in deze link konden niet gelezen worden."); return false; } })();
   }
   const m = String(tekst||"").match(/#c=([A-Za-z0-9_\-]+)/); if(!m){ if(!stil) melding("In deze tekst staan geen gegevens voor de conditiestaat. Kopieer de volledige link uit de mail.", 4000); return false; }
   try{ const j = linkJson(m[1]); if(!Array.isArray(j.g) || !Array.isArray(j.d)) throw new Error("onvolledig");
-    const nieuw = JSON.stringify(j)!==JSON.stringify(ls("cm-data")||null); ls("cm-data", j); apErbij("c");
+    const nieuw = JSON.stringify(j)!==JSON.stringify(ls("cm-data")||null); ls("cm-data", j); apErbij("c"); if(j.mg?.length) apErbij("e");
     if(nieuw || !stil) melding(`${j.g.length} gebouwen en ${j.d.length} bouwdelen ingeladen.`); return true;
   }catch(e){ melding("De gegevens in deze link konden niet gelezen worden."); return false; } }
 const cData = () => ls("cm-data");
@@ -800,7 +807,7 @@ async function kDelen(l, adres){
    Eén link zet alles in één keer goed: naam, gebouwen, welke onderdelen (r rondgang, m melding, c conditiestaat, k mijn acties)
    en eventueel de open acties. Het startscherm toont dan enkel die onderdelen. Een losse link (#g, #c, #m, #k) die later
    geopend wordt, voegt zijn onderdeel toe. De eerste keer verschijnt een welkomscherm met de tip om de app op het beginscherm te zetten. */
-const AP_SCHERM = {r:"lijst", m:"mLijst", c:"cLijst", k:"kLijst"};
+const AP_SCHERM = {r:"lijst", m:"mLijst", c:"cLijst", k:"kLijst", e:"eLijst"};
 let apWelkom = false;
 function apData(){ return ls("ap-data"); }
 function apErbij(x){ const d = apData(); if(d && !(d.o||[]).includes(x)){ d.o = [...(d.o||[]), x]; ls("ap-data", d); } }
@@ -839,11 +846,12 @@ function schermStartAp(){
   kop(d.n ? "Dag "+voornaam(d.n) : "Gebouwen", !gb.length ? "Houthalen-Helchteren" : gb.length<=3 ? gb.join(" · ") : `${gb.length} gebouwen`, false);
   const k = kData(), st = x => kAnt?.a?.[x[0]]?.st || "";
   const kOpen = k ? k.a.filter(x=>!st(x)).length : 0, kLaat = k ? k.a.filter(x=>x[3] && x[3]<vandaag() && st(x)!=="uitgevoerd").length : 0, kNw = k ? k.a.filter(x=>x[8] && !st(x)).length : 0;
-  const bezig = {r:lijst.filter(r=>!r.verzonden).length, m:meldingen.filter(x=>!x.verzonden).length, c:metingen.filter(x=>!x.verzonden).length};
+  const bezig = {r:lijst.filter(r=>!r.verzonden).length, m:meldingen.filter(x=>!x.verzonden).length, c:metingen.filter(x=>!x.verzonden).length, e:eBezig()};
   const T = {r:["&#128203;", "Rondgang", "foto's en opmerkingen"], m:["&#9888;&#65039;", "Melding", "iets onveilig gezien?"],
     c:["&#127970;", "Conditiestaat", heeftC() ? "bouwdelen en gebreken" : "open eerst de link uit projectopvolging"],
+    e:["&#9889;", "Meterstanden", "elektriciteit, gas, water"],
     k:["&#9989;", "Mijn acties", !k ? "geen open acties" : [kLaat ? `${kLaat} te laat` : "", kNw ? `${kNw} nieuw` : ""].filter(Boolean).join(" · ") || `${k.a.length} actie${k.a.length===1?"":"s"}`]};
-  $("#scherm").innerHTML = ["r","m","c","k"].filter(x=>o.includes(x)).map(x=>{ const [ic, titel, sub] = T[x];
+  $("#scherm").innerHTML = ["r","m","c","e","k"].filter(x=>o.includes(x)).map(x=>{ const [ic, titel, sub] = T[x];
     const rechts = x==="k" ? (kOpen ? `<span class="ap-bdg ${kLaat?"r":""}">${kOpen}</span>` : "") : (bezig[x] ? `<span class="pil bezig">${bezig[x]} bezig</span>` : "");
     return `<button class="tegel" data-naar="${AP_SCHERM[x]}"><span class="tegel-ic">${ic}</span><span class="tegel-tx"><b>${titel}</b><span>${sub}</span></span>${rechts}</button>`; }).join("")
     || `<div class="kaart leeg"><p>Er staat nog niets aan voor jou in deze app.</p></div>`;
@@ -851,14 +859,105 @@ function schermStartAp(){
   onder("");
 }
 { const _si = schermInstel; schermInstel = function(){ _si(); const d = apData(); if(!d) return;
-    const nm = {r:"rondgang", m:"melding", c:"conditiestaat", k:"mijn acties"};
+    const nm = {r:"rondgang", m:"melding", c:"conditiestaat", e:"meterstanden", k:"mijn acties"};
     $("#scherm").insertAdjacentHTML("afterbegin", `<div class="kaart"><label class="lbl">App-link</label><p>Ingesteld voor ${esc(d.n||"")}: ${esc((d.o||[]).map(x=>nm[x]).join(", "))}.</p><p class="uitleg" style="margin-top:6px">Kreeg je een nieuwe app-link, open ze dan gewoon: alles wordt bijgewerkt.</p></div>`); }; }
+
+
+/* ======================= Meterstanden (projectopvolging 9.37) =======================
+   De conditielink (#c=/#c2=) brengt ook de gebouwen met meters mee (mg) en per gebouw de meters met de vorige stand en het
+   gemiddelde verbruik per dag (me). Een opname blijft op de gsm (localStorage "en-opn") tot ze verzonden wordt:
+   één mail met een gegevensbestand (type "meterstanden") voor alle gebouwen samen. */
+const heeftE = () => !!(cData()?.mg?.length);
+const eGeb = id => (cData()?.mg||[]).find(g=>g[0]===id);
+const eMeters = id => (cData()?.me||{})[id] || [];
+const eSoort = k => (cData()?.mt||{})[k] || [k, ""];
+const eIc = k => k==="gas" ? "&#128293;" : k==="water" ? "&#128167;" : k==="pv" ? "&#9728;&#65039;" : "&#9889;";
+const eOpn = () => ls("en-opn") || {};
+const eZet = o => ls("en-opn", o);
+const eBezig = () => Object.values(eOpn()).filter(o=>!o.verzonden && Object.keys(o.standen||{}).length).length;
+const eMijn = g => { const n = (ls("rg-naam")||"").trim().toLowerCase(); return !!n && (String(g[2]||"").toLowerCase()===n || (g[3]||[]).some(t=>String(t).toLowerCase()===n)); };
+const eGetal = n => Number(n).toLocaleString("nl-BE", {maximumFractionDigits:2});
+function eNum(v){ let t = String(v??"").trim().replace(/\s/g, ""); if(!t) return null;
+  if(t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", "."); else if(t.includes(",")) t = t.replace(",", "."); else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  const n = Number(t); return isFinite(n) ? n : null; }
+const eDagen = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+// controle: lager dan vorige keer, of veel meer dan normaal
+function eCheck(m, v, datum){
+  const n = eNum(v); if(n===null) return {k:"", t:m[4]!=="" ? `Vorige keer: ${eGetal(m[4])} ${m[3]} (${dNL(m[5])})` : "Eerste opname van deze meter"};
+  if(m[4]==="") return {k:"ok", t:"Eerste opname van deze meter"};
+  const vor = Number(m[4]), diff = n - vor, dg = eDagen(m[5], datum), gem = Number(m[6])||0;
+  if(diff < 0) return {k:"w", t:`Lager dan vorige keer (${eGetal(vor)}). Typfout of een nieuwe meter?`};
+  if(gem>0 && dg>0 && diff/dg > 3*gem) return {k:"w", t:`Verschil +${eGetal(diff)} ${m[3]}. Dat is ${Math.round(diff/dg/gem)}x meer dan normaal. Typfout of echt?`};
+  return {k:"ok", t:`Vorige keer: ${eGetal(vor)} · verschil +${eGetal(diff)} ${m[3]}`};
+}
+function schermELijst(){
+  kop("Meterstanden", "Projectopvolging Team Gebouwen", beide());
+  const gb = (cData()?.mg||[]).slice(), o = eOpn(), mijn = gb.filter(eMijn), rest = gb.filter(g=>!eMijn(g));
+  const it = g => { const x = o[g[0]], ms = eMeters(g[0]), n = x ? Object.keys(x.standen||{}).length : 0, laatst = ms.map(m=>m[5]).filter(Boolean).sort()[0] || "";
+    const grens = g[4]==="kwartaal" ? 100 : 40, laat = !laatst || eDagen(laatst, vandaag()) > grens;
+    const pil = x && x.verzonden ? `<span class="pil weg">verzonden</span>` : n ? `<span class="pil ${n>=ms.length?"klaar":"bezig"}">${n}/${ms.length}</span>` : laat ? `<span class="pil laat">te doen</span>` : `<span class="pil weg">&#10003;</span>`;
+    return `<button class="rg-it" data-id="${esc(g[0])}"><div style="flex:1; min-width:0"><b>${esc(g[1])}</b><span>${ms.length} meter${ms.length===1?"":"s"} · ${g[4]==="kwartaal"?"per kwartaal":"maandelijks"}${laatst ? ` · vorige ${dNL(laatst)}` : ""}</span></div>${pil}</button>`; };
+  $("#scherm").innerHTML = (mijn.length ? `<div class="e-kop">Jouw gebouwen</div>${mijn.map(it).join("")}` : "")
+    + (rest.length ? `${mijn.length ? `<div class="e-kop">Andere gebouwen</div>` : ""}${rest.map(it).join("")}` : "")
+    + (!(ls("rg-naam")||"").trim() ? `<div class="kaart" style="margin-top:12px"><label class="lbl" for="e-naam">Jouw naam</label><input type="text" id="e-naam" placeholder="Voornaam en naam"><p class="uitleg" style="margin-top:6px">Dan staan jouw gebouwen bovenaan.</p></div>` : "");
+  document.querySelectorAll(".rg-it").forEach(b=>b.onclick = ()=>{ staat = {scherm:"eGebouw", gid:b.dataset.id}; toon(); });
+  if($("#e-naam")) $("#e-naam").onchange = e=>{ const v = e.target.value.trim(); if(v){ ls("rg-naam", v); toon(); } };
+  const n = eBezig(); onder(n ? `<button class="knop hoofd" id="eStuur">&#9993; Doorsturen (${n} gebouw${n===1?"":"en"})</button>` : "");
+  if($("#eStuur")) $("#eStuur").onclick = eVerzenden;
+}
+function schermEGebouw(){
+  const g = eGeb(staat.gid); if(!g){ staat = {scherm:"eLijst"}; return toon(); }
+  const o = eOpn(); let x = o[g[0]];
+  if(!x || x.verzonden){ x = {datum:vandaag(), standen:{}, opm:"", verzonden:""}; }
+  kop(g[1], "Meterstanden · " + dNL(x.datum), true);
+  const ms = eMeters(g[0]);
+  $("#scherm").innerHTML = ms.map(m=>{ const v = x.standen[m[0]] ?? "", c = eCheck(m, v, x.datum);
+      return `<div class="e-meter ${c.k==="w"?"w":""}" data-m="${esc(m[0])}"><div class="t">${eIc(m[1])} ${esc(m[2] || eSoort(m[1])[0])} <span class="pil ${c.k==="w"?"bezig":c.k==="ok"?"weg":"opm"}">${c.k==="w" ? "klopt dit?" : c.k==="ok" ? "&#10003;" : esc(m[3])}</span></div>
+        <input type="text" inputmode="decimal" value="${esc(v)}" placeholder="${esc(m[3])} invullen" autocomplete="off"><div class="e-vor ${c.k}">${esc(c.t)}</div></div>`; }).join("")
+    + `<div class="kaart velden"><div><label class="lbl" for="e-opm">Opmerking (niet verplicht)</label><textarea id="e-opm" rows="2" placeholder="bv. meter vervangen, teller onleesbaar">${esc(x.opm||"")}</textarea></div></div>`;
+  const bewaar = () => { const a = eOpn(); a[g[0]] = x; x.verzonden = ""; if(!Object.keys(x.standen).length && !x.opm) delete a[g[0]]; eZet(a); };
+  document.querySelectorAll(".e-meter").forEach(d=>{ const m = ms.find(y=>y[0]===d.dataset.m), inp = d.querySelector("input");
+    inp.oninput = ()=>{ const v = inp.value.trim(); if(v) x.standen[m[0]] = v; else delete x.standen[m[0]]; bewaar();
+      const c = eCheck(m, v, x.datum), p = d.querySelector(".pil"), h = d.querySelector(".e-vor"); d.classList.toggle("w", c.k==="w");
+      p.className = "pil " + (c.k==="w" ? "bezig" : c.k==="ok" ? "weg" : "opm"); p.innerHTML = c.k==="w" ? "klopt dit?" : c.k==="ok" ? "&#10003;" : esc(m[3]); h.className = "e-vor " + c.k; h.textContent = c.t; }; });
+  $("#e-opm").oninput = e=>{ x.opm = e.target.value; bewaar(); };
+  onder(`<button class="knop hoofd" id="eKlaar">Klaar</button>`);
+  $("#eKlaar").onclick = ()=>{ bewaar(); const n = Object.keys(x.standen).length; if(n) melding(`${n} stand${n===1?"":"en"} bewaard op de gsm.`); staat = {scherm:"eLijst"}; toon(); };
+}
+function eVerzenden(){
+  const naam = (ls("rg-naam")||"").trim(); if(!naam){ melding("Vul eerst je naam in."); $("#e-naam")?.focus(); return; }
+  const adres = cData()?.m || "", d = document.createElement("div"); d.className = "bevestig";
+  d.innerHTML = `<div class="kaart"><p style="font-weight:700">Meterstanden doorsturen</p>
+    <p class="uitleg">Kies in het volgende scherm je mail-app en stuur de mail naar${adres ? ":" : " de verantwoordelijke in projectopvolging."}</p>
+    ${adres ? `<div class="c-adres"><b>${esc(adres)}</b><button class="knop licht" id="epKopie">Kopiëren</button></div>` : ""}
+    <button class="knop hoofd" id="epGa">&#9993; Verzenden</button><button class="knop licht" id="epNee">Annuleren</button></div>`;
+  document.body.appendChild(d);
+  if(adres) d.querySelector("#epKopie").onclick = async ()=>{ try{ await navigator.clipboard.writeText(adres); melding("Adres gekopieerd."); }catch(e){ melding("Kopiëren lukte niet."); } };
+  d.querySelector("#epNee").onclick = ()=>d.remove(); d.onclick = e=>{ if(e.target===d) d.remove(); };
+  d.querySelector("#epGa").onclick = ()=>{ d.remove(); eDelen(adres, naam); };
+}
+async function eDelen(adres, naam){
+  const o = eOpn(), ids = Object.keys(o).filter(id=>!o[id].verzonden && Object.keys(o[id].standen||{}).length), regels = [];
+  const opnames = ids.map(id=>{ const g = eGeb(id), x = o[id], ms = eMeters(id);
+    regels.push(`${g ? g[1] : id} (${dNL(x.datum)}): ` + ms.filter(m=>x.standen[m[0]]!==undefined).map(m=>`${m[2] || eSoort(m[1])[0]} ${x.standen[m[0]]} ${m[3]}${eCheck(m, x.standen[m[0]], x.datum).k==="w" ? " (!)" : ""}`).join(", ") + (x.opm ? ` — ${x.opm}` : ""));
+    return {gebouw:{id, naam:g ? g[1] : ""}, datum:x.datum, door:naam, standen:x.standen, opm:(x.opm||"").trim()}; });
+  if(!opnames.length){ melding("Er zijn geen nieuwe meterstanden."); return; }
+  const data = {type:"meterstanden", versie:1, gemaakt:new Date().toISOString(), door:naam, opnames};
+  const basis = `meterstanden-${slug(naam)}-${vandaag()}`, json = new File([JSON.stringify(data, null, 1)], basis+".json", {type:"application/json"});
+  const tekst = `${adres?`Aan: ${adres}\n\n`:""}Meterstanden door ${naam} – ${dNL(vandaag())}\n\n${regels.join("\n")}\n\nLees deze mail in in projectopvolging: Gebouwen → Energie → Meterstanden inlezen.`;
+  const klaar = ()=>{ const a = eOpn(); ids.forEach(id=>{ if(a[id]) a[id].verzonden = vandaag(); }); eZet(a); toon(); };
+  try{ if(navigator.canShare && navigator.canShare({files:[json]})){ await navigator.share({files:[json], title:`Meterstanden ${dNL(vandaag())}`, text:tekst}); klaar(); melding("Verzonden.", 3000); return; } }
+  catch(e){ if(e && e.name==="AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(json); a.download = basis+".json"; document.body.appendChild(a); a.click(); a.remove();
+  klaar(); melding(`Delen lukt niet in deze browser. Het bestand is gedownload: stuur het als bijlage${adres?" naar "+adres:""}.`, 6000);
+}
 
 $("#terug").onclick = ()=>{ const s = staat.scherm;
   if(s==="punt"){ concept = null; staat = {scherm:"rg", rid:staat.rid}; }
   else if(s==="cGebrek"){ cConcept = null; staat = {scherm:"cMeting", mid:staat.mid}; }
   else if(s==="cMeting") staat = {scherm:"cLijst"};
   else if(s==="mMelding") staat = {scherm:"mLijst"};
+  else if(s==="eGebouw") staat = {scherm:"eLijst"};
   else if(s==="rg") staat = {scherm:"lijst"};
   else staat = {scherm:"start"};
   toon(); };
